@@ -1,6 +1,6 @@
 # Code Architecture & Component Breakdown
 
-This document provides a technical analysis of the visual DOM hierarchy, CSS styling systems, global state variables, and functional blocks defined within [`index.html`](file:///Volumes/1TB%20Graphics%20SSD/Sansan_DO_NOT_TOUCH/Projects/legacychat/index.html).
+This document provides a technical analysis of the visual DOM hierarchy, CSS styling systems, global state variables, and functional blocks defined within [`index.html`](index.html).
 
 ---
 
@@ -64,7 +64,7 @@ All application state is maintained in standard ES5 global variables:
 | Variable Name | Type | Purpose & Lifecycle Description |
 |---|---|---|
 | `API_KEY` | `String` | Stores OpenRouter credentials loaded from or committed to `localStorage.api_key`. |
-| `MODEL` | `String` | Selected model slug (e.g. `anthropic/claude-3.5-sonnet`). |
+| `MODEL` | `String` | Selected model slug (e.g. `google/gemma-4-31b-it:free`). |
 | `SYSTEM_PROMPT` | `String` | System role instruction injected at index 0 of completion request payloads. |
 | `conversationHistory` | `Array` | Active thread message objects array: `[{role: "user"|"assistant", content: String|Array}]`. |
 | `isLoading` | `Boolean` | True when an API streaming request is in progress; disables send buttons. |
@@ -76,6 +76,7 @@ All application state is maintained in standard ES5 global variables:
 | `sessionTokens` | `Number` | Aggregated count of total tokens consumed in the current active session. |
 | `customPersonas` | `Array` | Saved user custom system prompts array loaded from `localStorage.custom_personas`. |
 | `allModels` | `Array` | Models catalog array containing `{ id: String, name: String }`. |
+| `selectedModelId` | `String` | Currently selected model ID preserved across search filtering in `#model-filter`. |
 | `saveChatsDebounceTimer` | `Timeout` | 500ms debounce timer for writing history to browser storage. |
 | `filterHistoryDebounceTimer` | `Timeout` | 150ms debounce timer for history list search filtering. |
 
@@ -103,8 +104,8 @@ All application state is maintained in standard ES5 global variables:
 - **Purpose**: Reads `#user-input`, validates text or image attachments, appends user bubble to DOM, pushes message to `conversationHistory`, resets input controls, and triggers `runGeneration()`.
 
 #### `runGeneration(onComplete)`
-- **Purpose**: Handles complete completion lifecycle. Spawns typing indicator, establishes API request, and initializes a **60ms interval render timer** (`~16fps`) to buffer incoming SSE chunks without thrashing legacy CPU cores.
-- **Dependencies**: `callAPI()`, `showTyping()`, `removeTyping()`, `formatMarkdown()`, `cleanAIResponse()`, `debouncedSaveChatsToStorage()`.
+- **Purpose**: Handles complete completion lifecycle. Spawns typing indicator, establishes API request, and initializes a **60ms interval render timer** (`~16fps`) to buffer incoming SSE chunks without thrashing legacy CPU cores. Finalizes responses directly in-place without removing DOM rows to avoid re-triggering entrance animations.
+- **Dependencies**: `callAPI()`, `showTyping()`, `removeTyping()`, `formatMarkdown()`, `cleanAIResponse()`, `appendBubbleActions()`, `debouncedSaveChatsToStorage()`.
 
 #### `regenerateMessage(btn)`
 - **Purpose**: Truncates `conversationHistory` up to selected AI message index, removes trailing DOM bubbles, saves thread, and calls `runGeneration()`.
@@ -139,7 +140,16 @@ function findParentRow(element) {
 ```
 
 #### `appendBubble(role, text, isError, noScroll, isRawHtml, rawTextContent)`
-- **Purpose**: Dynamically constructs message row markup (`.msg-row`), applies sender styles, formats content, appends bubble action buttons (Copy, Edit, Regenerate, Delete), and inserts into `#messages`.
+- **Purpose**: Dynamically constructs message row markup (`.msg-row`), applies sender styles, formats content, attaches `.is-error` when applicable, and invokes `appendBubbleActions()` for interactive controls.
+
+#### `appendBubbleActions(bubble, role, rawTextContent)`
+- **Purpose**: Attaches inline action buttons (Copy, Edit, Regenerate, Delete) to a message bubble without recreating or disturbing the parent DOM row.
+
+#### `getEmptyStateHTML()`
+- **Purpose**: Returns the standardized HTML template for the empty state greeting, embedding the application logo (`logo.png`) with an inline SVG gradient fallback.
+
+#### `triggerInputEvent(el)`
+- **Purpose**: Dispatches an `input` event across legacy browsers, safely falling back to DOM Level 2 `createEvent('Event')` and `.initEvent('input', true, true)` when `new Event('input')` is unsupported.
 
 #### `copyCodeBlock(btn)`
 - **Purpose**: Extracts raw code string from code block container and writes it to clipboard using `document.execCommand('copy')`, displaying temporary "Copied!" button feedback.
@@ -156,10 +166,11 @@ function findParentRow(element) {
 
 #### `formatMarkdown(text)`
 - **Purpose**: Parses raw Markdown string into HTML output:
-  - Code Blocks (` ```lang ... ``` `) → Extracted into syntax-highlighted containers with header copy buttons.
-  - Headers (`#`, `##`, `###`) → `<h1>`, `<h2>`, `<h3>`.
-  - Inline Formatting → `**bold**`, `__bold__`, `*italic*`, `_italic_`, `~~strikethrough~~`, `` `inline code` ``.
-  - Lists & Tables → Unordered (`<ul>`), Ordered (`<ol>`), and Markdown GFM tables (`<table>`).
+  - Code Blocks (` ```lang ... ``` `) -> Extracted into syntax-highlighted containers with header copy buttons.
+  - Headers (`#`, `##`, `###`) -> `<h1>`, `<h2>`, `<h3>`.
+  - Inline Formatting (`applyInlineFormatting`) -> `**bold**`, `__bold__`, `*italic*`, `_italic_`, `~~strikethrough~~`, `` `inline code` ``.
+  - Lists -> Unordered (`<ul><li>...</li></ul>`) and Ordered (`<ol><li>...</li></ol>`).
+  - GFM Tables (`parseMarkdownTable`) -> Pipe-delimited tables converted to `<table><thead><tr><th>...</th></tr></thead><tbody><tr><td>...</td></tr></tbody></table>`.
 
 #### `sanitizeHTML(htmlString)`
 - **Purpose**: Purifies HTML output, stripping dangerous elements (`<script>`, `<iframe>`, `<object>`, `<style>`, `<link>`), event handlers (`onload`, `onerror`, `onclick`), and `javascript:` URIs to prevent XSS attacks.
@@ -189,6 +200,9 @@ function findParentRow(element) {
 
 #### `pruneStaleDrafts()`
 - **Purpose**: Enumerates `localStorage` keys on startup and removes any `draft_*` key whose chat ID no longer exists in `chats`.
+
+#### `clearChat()`
+- **Purpose**: Clears all messages in the active thread, updates the active chat object in `chats`, saves to `localStorage`, re-renders the history drawer, and resets the viewport to `#empty-state`.
 
 #### `clearAllChats()`
 - **Purpose**: Clears all thread objects in `chats`, updates `localStorage`, re-renders history list, and resets UI to a new conversation.

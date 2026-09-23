@@ -42,7 +42,7 @@ X-Title: LegacyChat iPad
 ### Standard Text Payload
 ```json
 {
-  "model": "anthropic/claude-3.5-sonnet",
+  "model": "google/gemma-4-31b-it:free",
   "messages": [
     { "role": "system", "content": "You are a helpful assistant." },
     { "role": "user", "content": "Hello! What is 2+2?" }

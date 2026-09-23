@@ -8,7 +8,7 @@ Please review these guidelines before submitting issue reports or opening Pull R
 
 ## 1. Core Principles & Architecture Rules
 
-1. **Strict Single-File Constraint**: LegacyChat is, and must remain, a single self-contained [`index.html`](file:///Volumes/1TB%20Graphics%20SSD/Sansan_DO_NOT_TOUCH/Projects/legacychat/index.html) file. Do not introduce package managers (npm dependencies), bundlers (Webpack, Vite), preprocessors (Sass, LESS), or transpilers (Babel).
+1. **Strict Single-File Constraint**: LegacyChat is, and must remain, a single self-contained [`index.html`](index.html) file. Do not introduce package managers (npm dependencies), bundlers (Webpack, Vite), preprocessors (Sass, LESS), or transpilers (Babel).
 2. **Strict ES5 Compatibility**: Target environment is Safari 9.3.6 on iPad Mini 1st Gen. Do not use ES6+ features (`const`, `let`, `=>`, `async`/`await`, `fetch`).
 3. **Low CPU Overhead**: Optimizations must respect legacy dual-core hardware (Apple A5 processor). Always buffer streaming DOM updates (e.g. 60ms throttle timers).
 
@@ -36,9 +36,11 @@ When proposing new capabilities:
 
 - **Variable Declarations**: Always use `var`. Never use `let` or `const`.
 - **Function Syntax**: Declare standard functions (`function name() {}`). Do not use arrow functions.
-- **DOM Traversal**: Use safe element tree traversal functions like `findParentRow(element)` instead of hardcoded `parentNode` chains.
-- **Vendor Prefixes**: Include `-webkit-` prefixes for Flexbox and visual filters (`-webkit-backdrop-filter`).
+- **DOM Traversal & Removal**: Use safe element tree traversal functions like `findParentRow(element)` instead of hardcoded `parentNode` chains, and use `parentNode.removeChild()` instead of modern `element.remove()`.
+- **Event Dispatching**: Use `triggerInputEvent()` instead of modern DOM4 `new Event('input')` constructors.
+- **Vendor Prefixes & Flex Spacing**: Include `-webkit-` prefixes for Flexbox and visual filters (`-webkit-backdrop-filter`). Provide margin fallbacks for Flexbox spacing (do not rely on `gap`).
 - **Sanitization**: Ensure all dynamic text content rendered into bubbles is processed via `escapeHTML()` and `sanitizeHTML()`.
+- **No Emojis**: Do not use emojis in documentation files or codebase comments.
 
 ---
 
@@ -50,5 +52,5 @@ When submitting a Pull Request:
 - [ ] Code is verified strictly inside `index.html`.
 - [ ] Confirmed zero ES6 keywords (`const`, `let`, `=>`, `async`, `await`, `fetch`) in `<script>`.
 - [ ] Verified visual layout responsiveness across Light and Dark themes.
-- [ ] Updated corresponding documentation in [`COMPONENTS.md`](file:///Volumes/1TB%20Graphics%20SSD/Sansan_DO_NOT_TOUCH/Projects/legacychat/COMPONENTS.md) and [`CHANGELOG.md`](file:///Volumes/1TB%20Graphics%20SSD/Sansan_DO_NOT_TOUCH/Projects/legacychat/CHANGELOG.md).
+- [ ] Updated corresponding documentation in [`COMPONENTS.md`](COMPONENTS.md) and [`CHANGELOG.md`](CHANGELOG.md).
 - [ ] Included descriptive commit messages (e.g., `feat: add markdown strikethrough support` or `fix: resolve canvas upload ratio bug`).

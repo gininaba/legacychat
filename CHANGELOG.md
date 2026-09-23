@@ -5,6 +5,35 @@ All notable changes to the LegacyChat project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1] - 2026-09-23
+### Added
+- **Application Brand Logo**: Integrated high-resolution `logo.png` and optimized 180x180 `apple-touch-icon.png` across WebApp touch icons, setup card, navigation bar, and empty chat state greeting with SVG fallback.
+- **Active Model Catalog**: Curated 14 active, live-verified OpenRouter models with active upstream providers.
+
+### Changed
+- **Default AI Model**: Switched default model to `google/gemma-4-31b-it:free` (100% free, multimodal text+vision, 262k context), allowing users to start chatting immediately without requiring credits.
+- **Model Migration Guard**: Added automatic migration in `window.onload` that detects obsolete or removed model slugs from earlier sessions and safely resets to the verified default model.
+
+---
+
+## [1.5.0] - 2026-09-23
+### Added
+- **Markdown Tables & Lists**: Expanded `formatMarkdown()` to parse GFM tables (`<table>`) and ordered/unordered lists (`<ol>`, `<ul>`), including full inline formatting.
+- **Cross-Browser Input Event Dispatching**: Added `triggerInputEvent()` falling back to DOM Level 2 `.initEvent()` for iOS 9 Safari compatibility.
+- **Flexbox Spacing Fallbacks**: Added adjacent-sibling margin fallbacks for CSS Flexbox `gap` across input bars, drawer footer actions, and message button bars.
+- **Model Filter Selection Retention**: Added `selectedModelId` tracking so live model filtering does not overwrite or drop user selections.
+
+### Changed
+- **In-Place Stream Finalization**: Streamed assistant responses are finalized in-place rather than destroying and recreating the DOM row, eliminating entrance animation flashes and scroll jumping.
+- **Error Bubble Isolation**: Added `.is-error` class markers so message action handlers (`editMessage`, `regenerateMessage`, `deleteSingleMessage`) skip error bubbles and map accurately to conversation history.
+
+### Fixed
+- **Multimodal Chat Title Crash**: Resolved uncaught `TypeError` in `saveCurrentChat()` when first message contains image arrays without string `.substring()` methods.
+- **Clear Conversation Persistence**: `clearChat()` now updates the active chat in storage, resets session tokens, and commits to `localStorage`.
+- **Model Refresh Sorting**: Guarded `refreshModels()` sorting against models with null or missing `name` attributes.
+- **DOM Removal Compatibility**: Replaced modern `Element.prototype.remove()` in `exportHistory()` with `parentNode.removeChild()`.
+- **Documentation Standards**: Removed all emoji characters across project documentation files.
+
 ---
 
 ## [1.4.0] - 2026-09-03

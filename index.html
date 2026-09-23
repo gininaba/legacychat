@@ -9,8 +9,10 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LegacyChat">
-  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPSdibHVlJy8+PHRleHQgeD0nNTAlJyB5PSc1MCUnIGR5PScuMzVlbScgZmlsbD0nd2hpdGUnIGZvbnQtc2l6ZT0nNTAnIHRleHQtYW5jaG9yPSdtaWRkbGUnPkxDPC90ZXh0Pjwvc3ZnPg==">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPSdibHVlJy8+PHRleHQgeD0nNTAlJyB5PSc1MCUnIGR5PScuMzVlbScgZmlsbD0nd2hpdGUnIGZvbnQtc2l6ZT0nNTAnIHRleHQtYW5jaG9yPSdtaWRkbGUnPkxDPC90ZXh0Pjwvc3ZnPg==">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon-precomposed" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="logo.png">
   <style>
     * {
       -webkit-box-sizing: border-box;
@@ -397,6 +399,14 @@
       padding: 14px 16px;
     }
 
+    .typing-dots .dot {
+      margin-right: 4px;
+    }
+
+    .typing-dots .dot:last-child {
+      margin-right: 0;
+    }
+
     .dot {
       width: 7px;
       height: 7px;
@@ -458,6 +468,10 @@
       gap: 8px;
       -webkit-flex-shrink: 0;
       flex-shrink: 0;
+    }
+
+    .input-bar > * + * {
+      margin-left: 8px;
     }
 
     .input-wrap {
@@ -1059,6 +1073,9 @@
     .drawer-footer-actions {
       display: -webkit-box; display: -webkit-flex; display: flex; gap: 8px; margin-bottom: 8px;
     }
+    .drawer-footer-actions > * + * {
+      margin-left: 8px;
+    }
     
     /* Markdown Tables */
     .bubble table {
@@ -1083,6 +1100,9 @@
       margin-top: 8px; padding-top: 8px;
       border-top: 1px solid rgba(0,0,0,0.08);
     }
+    .bubble-actions > * + * {
+      margin-left: 12px;
+    }
     .msg-row.user .bubble-actions {
       border-top: 1px solid rgba(255,255,255,0.2);
     }
@@ -1092,6 +1112,7 @@
       -webkit-box-align: center; -webkit-align-items: center; align-items: center;
       gap: 4px; cursor: pointer; -webkit-appearance: none;
     }
+    .msg-action-btn svg { margin-right: 4px; }
     .msg-action-btn:active { color: #000; }
     .msg-row.user .msg-action-btn { color: rgba(255,255,255,0.7); }
     .msg-row.user .msg-action-btn:active { color: #fff; }
@@ -1186,6 +1207,9 @@
   <!-- ════════════════════════════════ SETUP SCREEN ════════════════════════════════ -->
   <div id="setup-screen">
     <div class="setup-card">
+      <div style="text-align: center; margin-bottom: 14px;">
+        <img src="logo.png" alt="LegacyChat Logo" style="width: 76px; height: 76px; border-radius: 18px; -webkit-box-shadow: 0 4px 16px rgba(0,0,0,0.15); box-shadow: 0 4px 16px rgba(0,0,0,0.15); display: inline-block;" onerror="this.style.display='none'">
+      </div>
       <h1>LegacyChat</h1>
       <p>Enter your OpenRouter API key and choose a model to get started.</p>
 
@@ -1203,17 +1227,21 @@
       <div class="field-group" id="group-model">
         <input type="text" id="model-filter" placeholder="Search models..." oninput="filterModels()" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" onfocus="focusField('group-model')" onblur="blurField('group-model')" style="border: none; padding: 13px 14px; width: 100%; outline: none; font-size: 16px; background: transparent; color: inherit;">
         <div class="field-divider"></div>
-        <select id="model-select" onfocus="focusField('group-model')" onblur="blurField('group-model')">
-          <option value="anthropic/claude-3-haiku">Claude 3 Haiku (Fast)</option>
-          <option value="anthropic/claude-3.5-sonnet" selected>Claude 3.5 Sonnet</option>
-          <option value="anthropic/claude-3-opus">Claude 3 Opus</option>
+        <select id="model-select" onchange="handleModelChange()" onfocus="focusField('group-model')" onblur="blurField('group-model')">
+          <option value="google/gemma-4-31b-it:free" selected>Google Gemma 4 31B (Free)</option>
+          <option value="google/gemma-4-26b-a4b-it:free">Google Gemma 4 26B A4B (Free)</option>
+          <option value="qwen/qwen3.8-27b:free">Qwen 3.8 27B Vision (Free)</option>
+          <option value="cohere/north-mini-code:free">Cohere North Mini Code (Free)</option>
+          <option value="liquid/lfm-2.5-2.6b:free">LiquidAI LFM 2.5 (Free)</option>
+          <option value="nvidia/nemotron-3-ultra-550b-a55b:free">NVIDIA Nemotron 3 Ultra (Free)</option>
+          <option value="anthropic/claude-sonnet-4.5">Claude Sonnet 4.5</option>
+          <option value="anthropic/claude-haiku-4.5">Claude Haiku 4.5 (Fast)</option>
           <option value="openai/gpt-4o-mini">GPT-4o Mini</option>
           <option value="openai/gpt-4o">GPT-4o</option>
           <option value="google/gemini-3.5-flash">Gemini 3.5 Flash</option>
           <option value="google/gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
-          <option value="meta-llama/llama-3.2-3b-instruct:free">Llama 3.2 3B (Free)</option>
-          <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B (Free)</option>
-          <option value="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free">Nemotron 3 Nano Omni (Free)</option>
+          <option value="deepseek/deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
+          <option value="meta-llama/llama-3.3-70b-instruct">Llama 3.3 70B</option>
         </select>
       </div>
 
@@ -1271,7 +1299,7 @@
           <path fill="currentColor" d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z" />
         </svg>
       </button>
-      <span class="nav-title">LegacyChat <span class="nav-model-badge"></span><span id="nav-token-counter" style="display:none; margin-left:6px; font-size:11px; color:#8e8e93; background:#e5e5ea; padding:3px 8px; border-radius:10px;"></span></span>
+      <span class="nav-title"><img src="logo.png" alt="" style="width: 20px; height: 20px; border-radius: 5px; vertical-align: -3px; margin-right: 6px; display: inline-block;" onerror="this.style.display='none'">LegacyChat <span class="nav-model-badge"></span><span id="nav-token-counter" style="display:none; margin-left:6px; font-size:11px; color:#8e8e93; background:#e5e5ea; padding:3px 8px; border-radius:10px;"></span></span>
       <button class="nav-btn" onclick="startNewChat()">New</button>
     </div>
 
@@ -1282,10 +1310,8 @@
     </button>
     <div class="messages-wrap" id="messages" onscroll="handleScroll()">
       <div class="empty-state" id="empty-state">
-        <div class="empty-icon">
-          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
-          </svg>
+        <div class="empty-icon" style="background: none; -webkit-box-shadow: none; box-shadow: none; width: 72px; height: 72px;">
+          <img src="logo.png" alt="LegacyChat Logo" style="width: 72px; height: 72px; border-radius: 18px; -webkit-box-shadow: 0 4px 16px rgba(0,0,0,0.15); box-shadow: 0 4px 16px rgba(0,0,0,0.15); display: block;" onerror="this.onerror=null; this.parentElement.style.background='-webkit-linear-gradient(bottom left, #007aff, #34aadc)'; this.parentElement.innerHTML='<svg viewBox=\'0 0 24 24\' style=\'width:36px;height:36px;fill:#fff;\'><path d=\'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z\'/></svg>';">
         </div>
         <h2>How can I help?</h2>
         <p>Ask me anything. I'm here and ready.</p>
@@ -1389,23 +1415,52 @@
     var currentXHR = null;
     var sessionTokens = 0;
     var customPersonas = [];
+    var selectedModelId = "google/gemma-4-31b-it:free";
     var allModels = [
-      { id: "anthropic/claude-3-haiku", name: "Claude 3 Haiku (Fast)" },
-      { id: "anthropic/claude-3.5-sonnet", name: "Claude 3.5 Sonnet" },
-      { id: "anthropic/claude-3-opus", name: "Claude 3 Opus" },
+      { id: "google/gemma-4-31b-it:free", name: "Google Gemma 4 31B (Free)" },
+      { id: "google/gemma-4-26b-a4b-it:free", name: "Google Gemma 4 26B A4B (Free)" },
+      { id: "qwen/qwen3.8-27b:free", name: "Qwen 3.8 27B Vision (Free)" },
+      { id: "cohere/north-mini-code:free", name: "Cohere North Mini Code (Free)" },
+      { id: "liquid/lfm-2.5-2.6b:free", name: "LiquidAI LFM 2.5 (Free)" },
+      { id: "nvidia/nemotron-3-ultra-550b-a55b:free", name: "NVIDIA Nemotron 3 Ultra (Free)" },
+      { id: "anthropic/claude-sonnet-4.5", name: "Claude Sonnet 4.5" },
+      { id: "anthropic/claude-haiku-4.5", name: "Claude Haiku 4.5 (Fast)" },
       { id: "openai/gpt-4o-mini", name: "GPT-4o Mini" },
       { id: "openai/gpt-4o", name: "GPT-4o" },
       { id: "google/gemini-3.5-flash", name: "Gemini 3.5 Flash" },
       { id: "google/gemini-3.1-flash-lite", name: "Gemini 3.1 Flash Lite" },
-      { id: "meta-llama/llama-3.2-3b-instruct:free", name: "Llama 3.2 3B (Free)" },
-      { id: "meta-llama/llama-3.3-70b-instruct:free", name: "Llama 3.3 70B (Free)" },
-      { id: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", name: "Nemotron 3 Nano Omni (Free)" }
+      { id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" },
+      { id: "meta-llama/llama-3.3-70b-instruct", name: "Llama 3.3 70B" }
     ];
+
+    function triggerInputEvent(el) {
+      if (!el) return;
+      var ev;
+      try {
+        ev = new Event('input');
+      } catch (e) {
+        ev = document.createEvent('Event');
+        ev.initEvent('input', true, true);
+      }
+      el.dispatchEvent(ev);
+    }
+
+    function getEmptyStateHTML() {
+      return '<div class="empty-icon" style="background:none;-webkit-box-shadow:none;box-shadow:none;width:72px;height:72px;">' +
+        '<img src="logo.png" alt="LegacyChat Logo" style="width:72px;height:72px;border-radius:18px;-webkit-box-shadow:0 4px 16px rgba(0,0,0,0.15);box-shadow:0 4px 16px rgba(0,0,0,0.15);display:block;" onerror="this.onerror=null;this.parentElement.style.background=\'-webkit-linear-gradient(bottom left, #007aff, #34aadc)\';this.parentElement.innerHTML=\'<svg viewBox=\\\'0 0 24 24\\\' style=\\\'width:36px;height:36px;fill:#fff;\\\'><path d=\\\'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z\\\'/></svg>\';">' +
+        '</div><h2>How can I help?</h2><p>Ask me anything. I&#39;m here and ready.</p>';
+    }
+
+    function handleModelChange() {
+      var select = document.getElementById('model-select');
+      if (select && select.value) {
+        selectedModelId = select.value;
+      }
+    }
 
     // ─── LOCAL STORAGE & INITIAL LOAD ───
     window.onload = function () {
       try {
-        renderModels("");
         var storedKey = localStorage.getItem('api_key');
         var storedModel = localStorage.getItem('model');
         var storedPrompt = localStorage.getItem('system_prompt');
@@ -1413,6 +1468,30 @@
         var storedPersona = localStorage.getItem('persona_select');
         var storedTemp = localStorage.getItem('temp');
         var storedTokens = localStorage.getItem('tokens');
+
+        if (storedModel) {
+          var modelFound = false;
+          for (var mi = 0; mi < allModels.length; mi++) {
+            if (allModels[mi].id === storedModel) {
+              modelFound = true;
+              break;
+            }
+          }
+          if (modelFound) {
+            selectedModelId = storedModel;
+          } else {
+            selectedModelId = "google/gemma-4-31b-it:free";
+            try { localStorage.setItem('model', selectedModelId); } catch(e){}
+          }
+        } else {
+          selectedModelId = "google/gemma-4-31b-it:free";
+        }
+        MODEL = selectedModelId;
+        renderModels("");
+        var modelSelectEl = document.getElementById('model-select');
+        if (modelSelectEl) {
+          modelSelectEl.value = selectedModelId;
+        }
 
         if (storedPersona) {
             document.getElementById('persona-select').value = storedPersona;
@@ -1429,9 +1508,6 @@
         }
         if (storedKey) {
           document.getElementById('api-key-input').value = storedKey;
-        }
-        if (storedModel) {
-          document.getElementById('model-select').value = storedModel;
         }
         if (storedPrompt) {
           document.getElementById('system-prompt-input').value = storedPrompt;
@@ -1542,8 +1618,10 @@
         var title = "New Chat";
         for (var j = 0; j < conversationHistory.length; j++) {
           if (conversationHistory[j].role === 'user') {
-            title = conversationHistory[j].content.substring(0, 30);
-            if (conversationHistory[j].content.length > 30) title += '...';
+            var rawContent = conversationHistory[j].content;
+            var userText = typeof rawContent === 'string' ? rawContent : (rawContent && rawContent[0] && rawContent[0].text ? rawContent[0].text : 'Image Chat');
+            title = userText.substring(0, 30);
+            if (userText.length > 30) title += '...';
             break;
           }
         }
@@ -1642,7 +1720,7 @@
       var emptyDiv = document.createElement('div');
       emptyDiv.className = 'empty-state';
       emptyDiv.id = 'empty-state';
-      emptyDiv.innerHTML = '<div class="empty-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div><h2>How can I help?</h2><p>Ask me anything. I&#39;m here and ready.</p>';
+      emptyDiv.innerHTML = getEmptyStateHTML();
       messagesEl.appendChild(emptyDiv);
 
       var textarea = document.getElementById('user-input');
@@ -1650,7 +1728,7 @@
         var draft = localStorage.getItem('draft_' + currentChatId);
         textarea.value = draft || '';
         textarea.style.height = 'auto';
-        if (draft) textarea.dispatchEvent(new Event('input'));
+        if (draft) triggerInputEvent(textarea);
       }
 
       closeHistoryDrawer();
@@ -1701,7 +1779,7 @@
         var draft = localStorage.getItem('draft_' + currentChatId);
         textarea.value = draft || '';
         textarea.style.height = 'auto';
-        if (draft) textarea.dispatchEvent(new Event('input'));
+        if (draft) triggerInputEvent(textarea);
       }
 
       closeHistoryDrawer();
@@ -1832,7 +1910,9 @@
       downloadAnchorNode.setAttribute("download", "legacychat-history.json");
       document.body.appendChild(downloadAnchorNode);
       downloadAnchorNode.click();
-      downloadAnchorNode.remove();
+      if (downloadAnchorNode.parentNode) {
+        downloadAnchorNode.parentNode.removeChild(downloadAnchorNode);
+      }
     }
     
     function importHistory(event) {
@@ -2123,21 +2203,21 @@
         if (error) {
           if (error !== 'abort') appendBubble('ai', error, true);
           else if (currentStreamBubble) {
-             var row = findParentRow(currentStreamBubble);
-             if (row && row.parentNode) row.parentNode.removeChild(row);
              var cleanedReply = cleanAIResponse(currentStreamText);
-             appendBubble('ai', cleanedReply, false, false, false, cleanedReply);
+             currentStreamBubble.innerHTML = sanitizeHTML(formatMarkdown(cleanedReply));
+             appendBubbleActions(currentStreamBubble, 'ai', cleanedReply);
              conversationHistory.push({ role: 'assistant', content: cleanedReply });
              saveCurrentChat();
              generateTitleIfNeeded();
           }
         } else {
-          if (currentStreamBubble) {
-             var row = findParentRow(currentStreamBubble);
-             if (row && row.parentNode) row.parentNode.removeChild(row);
-          }
           var cleanedReply = cleanAIResponse(currentStreamText);
-          appendBubble('ai', cleanedReply, false, false, false, cleanedReply);
+          if (currentStreamBubble) {
+             currentStreamBubble.innerHTML = sanitizeHTML(formatMarkdown(cleanedReply));
+             appendBubbleActions(currentStreamBubble, 'ai', cleanedReply);
+          } else {
+             appendBubble('ai', cleanedReply, false, false, false, cleanedReply);
+          }
           conversationHistory.push({ role: 'assistant', content: cleanedReply });
           saveCurrentChat();
           generateTitleIfNeeded();
@@ -2353,6 +2433,53 @@
       document.body.removeChild(ta);
     }
 
+    function applyInlineFormatting(str) {
+      var s = str;
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      s = s.replace(/_([^_]+)_/g, '<em>$1</em>');
+      return s;
+    }
+
+    function parseMarkdownTable(lines) {
+      if (lines.length < 2) return '';
+      function splitCells(line) {
+        var raw = line.trim();
+        if (raw.indexOf('|') === 0) raw = raw.substring(1);
+        if (raw.lastIndexOf('|') === raw.length - 1) raw = raw.substring(0, raw.length - 1);
+        var parts = raw.split('|');
+        var cells = [];
+        for (var i = 0; i < parts.length; i++) {
+          cells.push(parts[i].trim());
+        }
+        return cells;
+      }
+
+      var headerCells = splitCells(lines[0]);
+      var html = '<table><thead><tr>';
+      for (var h = 0; h < headerCells.length; h++) {
+        html += '<th>' + applyInlineFormatting(headerCells[h]) + '</th>';
+      }
+      html += '</tr></thead><tbody>';
+
+      for (var r = 2; r < lines.length; r++) {
+        var rowText = lines[r].trim();
+        if (!rowText) continue;
+        var rowCells = splitCells(rowText);
+        html += '<tr>';
+        for (var c = 0; c < headerCells.length; c++) {
+          var cellVal = c < rowCells.length ? rowCells[c] : '';
+          html += '<td>' + applyInlineFormatting(cellVal) + '</td>';
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      return html;
+    }
+
     function formatMarkdown(text) {
       var escaped = escapeHTML(text);
       var codeBlocks = [];
@@ -2393,16 +2520,73 @@
             continue;
           }
         }
-        block = block.replace(/`([^`]+)`/g, '<code>$1</code>');
-        block = block.replace(/~~([^~]+)~~/g, '<del>$1</del>');
-        block = block.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        block = block.replace(/__([^_]+)__/g, '<strong>$1</strong>');
-        block = block.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-        block = block.replace(/_([^_]+)_/g, '<em>$1</em>');
-        if (block.indexOf('# ') === 0) htmlBlocks.push('<h1>' + block.substring(2) + '</h1>');
-        else if (block.indexOf('## ') === 0) htmlBlocks.push('<h2>' + block.substring(3) + '</h2>');
-        else if (block.indexOf('### ') === 0) htmlBlocks.push('<h3>' + block.substring(4) + '</h3>');
-        else htmlBlocks.push('<p>' + block.replace(/\n/g, '<br>') + '</p>');
+
+        var blockLines = block.split('\n');
+
+        // Check if table
+        if (blockLines.length >= 2 && blockLines[0].indexOf('|') !== -1 && /^\|?\s*:?-+:?\s*(\|:?-+:?\s*)+\|?$/.test(blockLines[1].trim())) {
+          htmlBlocks.push(parseMarkdownTable(blockLines));
+          continue;
+        }
+
+        // Check headers
+        if (block.indexOf('# ') === 0) {
+          htmlBlocks.push('<h1>' + applyInlineFormatting(block.substring(2)) + '</h1>');
+        } else if (block.indexOf('## ') === 0) {
+          htmlBlocks.push('<h2>' + applyInlineFormatting(block.substring(3)) + '</h2>');
+        } else if (block.indexOf('### ') === 0) {
+          htmlBlocks.push('<h3>' + applyInlineFormatting(block.substring(4)) + '</h3>');
+        } else {
+          // Process list and paragraph line-by-line
+          var isList = false;
+          var listType = '';
+          var resultHTML = '';
+          var currentPara = '';
+
+          for (var l = 0; l < blockLines.length; l++) {
+            var line = blockLines[l].trim();
+            if (!line) continue;
+
+            var isBullet = (line.indexOf('* ') === 0 || line.indexOf('- ') === 0 || line.indexOf('+ ') === 0);
+            var numMatch = line.match(/^(\d+)\.\s+(.*)/);
+
+            if (isBullet || numMatch) {
+              if (currentPara) {
+                resultHTML += '<p>' + applyInlineFormatting(currentPara) + '</p>';
+                currentPara = '';
+              }
+              var itemText = isBullet ? line.substring(2) : numMatch[2];
+              itemText = applyInlineFormatting(itemText);
+
+              if (!isList) {
+                isList = true;
+                listType = isBullet ? 'ul' : 'ol';
+                resultHTML += '<' + listType + '>';
+              } else if (isBullet && listType !== 'ul') {
+                resultHTML += '</ol><ul>';
+                listType = 'ul';
+              } else if (numMatch && listType !== 'ol') {
+                resultHTML += '</ul><ol>';
+                listType = 'ol';
+              }
+              resultHTML += '<li>' + itemText + '</li>';
+            } else {
+              if (isList) {
+                resultHTML += '</' + listType + '>';
+                isList = false;
+              }
+              currentPara += (currentPara ? '<br>' : '') + line;
+            }
+          }
+          if (isList) {
+            resultHTML += '</' + listType + '>';
+          }
+          if (currentPara) {
+            resultHTML += '<p>' + applyInlineFormatting(currentPara) + '</p>';
+          }
+
+          htmlBlocks.push(resultHTML);
+        }
       }
       return htmlBlocks.join('');
     }
@@ -2411,17 +2595,29 @@
       var row = findParentRow(btn);
       if (!row) return;
       var wrap = document.getElementById('messages');
-      var nodes = wrap.querySelectorAll('.msg-row');
+      var nodes = wrap.querySelectorAll('.msg-row:not(.is-error)');
       var idx = -1;
       for (var i = 0; i < nodes.length; i++) {
         if (nodes[i] === row) { idx = i; break; }
       }
       if (idx === -1) return;
       var msg = conversationHistory[idx];
-      var text = (typeof msg.content === 'string') ? msg.content : msg.content[0].text;
+      var text = "";
+      if (typeof msg.content === 'string') {
+        text = msg.content;
+      } else if (Array.isArray(msg.content)) {
+        for (var c = 0; c < msg.content.length; c++) {
+          if (msg.content[c].type === 'text') text = msg.content[c].text;
+          if (msg.content[c].type === 'image_url' && msg.content[c].image_url) {
+            currentImageBase64 = msg.content[c].image_url.url;
+            document.getElementById('image-preview').src = currentImageBase64;
+            document.getElementById('image-preview-wrap').style.display = 'block';
+          }
+        }
+      }
       var ta = document.getElementById('user-input');
       ta.value = text;
-      ta.dispatchEvent(new Event('input'));
+      triggerInputEvent(ta);
       conversationHistory = conversationHistory.slice(0, idx);
       while(wrap.lastChild && wrap.lastChild !== row.previousSibling) {
         wrap.removeChild(wrap.lastChild);
@@ -2434,7 +2630,7 @@
       var row = findParentRow(btn);
       if (!row) return;
       var wrap = document.getElementById('messages');
-      var nodes = wrap.querySelectorAll('.msg-row');
+      var nodes = wrap.querySelectorAll('.msg-row:not(.is-error)');
       var idx = -1;
       for (var i = 0; i < nodes.length; i++) {
         if (nodes[i] === row) { idx = i; break; }
@@ -2466,43 +2662,52 @@
       document.body.removeChild(ta);
     }
 
+    function appendBubbleActions(bubble, role, rawTextContent) {
+      if (!bubble || rawTextContent === undefined) return;
+      var existing = bubble.querySelector('.bubble-actions');
+      if (existing && existing.parentNode) {
+        existing.parentNode.removeChild(existing);
+      }
+      var actions = document.createElement('div');
+      actions.className = 'bubble-actions';
+      if (role === 'ai') {
+        var copyBtn = document.createElement('button');
+        copyBtn.className = 'msg-action-btn';
+        copyBtn.setAttribute('data-raw', rawTextContent);
+        copyBtn.innerHTML = 'Copy';
+        copyBtn.onclick = function() { copyMessage(this); };
+        actions.appendChild(copyBtn);
+        var regenBtn = document.createElement('button');
+        regenBtn.className = 'msg-action-btn';
+        regenBtn.innerHTML = 'Regenerate';
+        regenBtn.onclick = function() { regenerateMessage(this); };
+        actions.appendChild(regenBtn);
+      } else {
+        var editBtn = document.createElement('button');
+        editBtn.className = 'msg-action-btn';
+        editBtn.innerHTML = 'Edit';
+        editBtn.onclick = function() { editMessage(this); };
+        actions.appendChild(editBtn);
+      }
+      var delBtn = document.createElement('button');
+      delBtn.className = 'msg-action-btn';
+      delBtn.innerHTML = 'Delete';
+      delBtn.onclick = function() { deleteSingleMessage(this); };
+      actions.appendChild(delBtn);
+      bubble.appendChild(actions);
+    }
+
     function appendBubble(role, text, isError, noScroll, isRawHtml, rawTextContent) {
       var messagesEl = document.getElementById('messages');
       var row = document.createElement('div');
-      row.className = 'msg-row ' + role;
+      row.className = 'msg-row ' + role + (isError ? ' is-error' : '');
       var bubble = document.createElement('div');
       bubble.className = 'bubble' + (isError ? ' error' : '');
       if (role === 'ai' && !isError) bubble.innerHTML = sanitizeHTML(formatMarkdown(text));
       else if (isRawHtml) bubble.innerHTML = sanitizeHTML(text);
       else bubble.textContent = text;
       if (!isError && rawTextContent !== undefined) {
-        var actions = document.createElement('div');
-        actions.className = 'bubble-actions';
-        if (role === 'ai') {
-          var copyBtn = document.createElement('button');
-          copyBtn.className = 'msg-action-btn';
-          copyBtn.setAttribute('data-raw', rawTextContent);
-          copyBtn.innerHTML = 'Copy';
-          copyBtn.onclick = function() { copyMessage(this); };
-          actions.appendChild(copyBtn);
-          var regenBtn = document.createElement('button');
-          regenBtn.className = 'msg-action-btn';
-          regenBtn.innerHTML = 'Regenerate';
-          regenBtn.onclick = function() { regenerateMessage(this); };
-          actions.appendChild(regenBtn);
-        } else {
-          var editBtn = document.createElement('button');
-          editBtn.className = 'msg-action-btn';
-          editBtn.innerHTML = 'Edit';
-          editBtn.onclick = function() { editMessage(this); };
-          actions.appendChild(editBtn);
-        }
-        var delBtn = document.createElement('button');
-        delBtn.className = 'msg-action-btn';
-        delBtn.innerHTML = 'Delete';
-        delBtn.onclick = function() { deleteSingleMessage(this); };
-        actions.appendChild(delBtn);
-        bubble.appendChild(actions);
+        appendBubbleActions(bubble, role, rawTextContent);
       }
       row.appendChild(bubble);
       messagesEl.appendChild(row);
@@ -2548,19 +2753,34 @@
 
     function clearChat() {
       conversationHistory = [];
+      sessionTokens = 0;
+      updateTokenDisplay();
       var messagesEl = document.getElementById('messages');
       while (messagesEl.firstChild) messagesEl.removeChild(messagesEl.firstChild);
       var emptyDiv = document.createElement('div');
       emptyDiv.className = 'empty-state';
       emptyDiv.id = 'empty-state';
-      emptyDiv.innerHTML = '<div class="empty-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div><h2>How can I help?</h2>';
+      emptyDiv.innerHTML = getEmptyStateHTML();
       messagesEl.appendChild(emptyDiv);
+
+      if (currentChatId) {
+        for (var i = 0; i < chats.length; i++) {
+          if (chats[i].id === currentChatId) {
+            chats[i].messages = [];
+            chats[i].updatedAt = new Date().getTime();
+            break;
+          }
+        }
+        saveChatsToStorage();
+        renderHistoryList();
+        try { localStorage.removeItem('draft_' + currentChatId); } catch(e){}
+      }
       hideClearConfirm();
     }
 
     function renderModels(filterText) {
       var select = document.getElementById('model-select');
-      var currentVal = select.value || MODEL || localStorage.getItem('model') || "anthropic/claude-3.5-sonnet";
+      var currentVal = selectedModelId || select.value || MODEL || localStorage.getItem('model') || "google/gemma-4-31b-it:free";
       select.innerHTML = '';
       var query = filterText ? filterText.toLowerCase() : "";
       var foundCurrent = false;
@@ -2573,7 +2793,11 @@
         if (m.id === currentVal) { opt.selected = true; foundCurrent = true; }
         select.appendChild(opt);
       }
-      if (!foundCurrent && select.options.length > 0) select.options[0].selected = true;
+      if (foundCurrent) {
+        select.value = currentVal;
+      } else if (select.options.length > 0) {
+        select.options[0].selected = true;
+      }
     }
 
     function filterModels() {
@@ -2593,8 +2817,13 @@
             try {
               var data = JSON.parse(xhr.responseText);
               var newModels = [];
-              for (var i = 0; i < data.data.length; i++) newModels.push({ id: data.data[i].id, name: data.data[i].name });
-              newModels.sort(function(a, b) { return a.name.localeCompare(b.name); });
+              for (var i = 0; i < data.data.length; i++) {
+                var mItem = data.data[i];
+                newModels.push({ id: mItem.id, name: mItem.name || mItem.id });
+              }
+              newModels.sort(function(a, b) {
+                return (a.name || a.id || '').localeCompare(b.name || b.id || '');
+              });
               allModels = newModels;
               renderModels(document.getElementById('model-filter').value);
             } catch(e) { alert('Failed to parse models.'); }
@@ -2609,7 +2838,7 @@
         var row = findParentRow(btn);
         if (!row) return;
         var wrap = document.getElementById('messages');
-        var nodes = wrap.querySelectorAll('.msg-row');
+        var nodes = wrap.querySelectorAll('.msg-row:not(.is-error)');
         var idx = -1;
         for (var i = 0; i < nodes.length; i++) {
           if (nodes[i] === row) { idx = i; break; }
@@ -2617,9 +2846,17 @@
         if (idx === -1) return;
         
         conversationHistory.splice(idx, 1);
-        row.parentNode.removeChild(row);
+        if (row.parentNode) row.parentNode.removeChild(row);
         
         saveCurrentChat();
+
+        if (conversationHistory.length === 0) {
+          var emptyDiv = document.createElement('div');
+          emptyDiv.className = 'empty-state';
+          emptyDiv.id = 'empty-state';
+          emptyDiv.innerHTML = getEmptyStateHTML();
+          wrap.appendChild(emptyDiv);
+        }
       }
     }
   </script>

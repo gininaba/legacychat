@@ -38,16 +38,19 @@ Because LegacyChat is a standalone client with zero build steps or npm compilers
 
 Developing for 2016-era WebKit engines requires strict adherence to legacy standards. Never use ES6+ features in `index.html`:
 
-| Category | ❌ Forbidden (ES6+) | ✅ Mandatory (ES5 Standard) |
+| Category | Forbidden (ES6+) | Mandatory (ES5 Standard) |
 |---|---|---|
 | **Variables** | `let x = 10;`<br>`const y = 20;` | `var x = 10;`<br>`var y = 20;` |
 | **Functions** | `const add = (a, b) => a + b;` | `function add(a, b) { return a + b; }` |
 | **Strings** | ``var text = `Hello ${name}`;`` | `var text = "Hello " + name;` |
 | **HTTP Requests** | `fetch(url).then(res => res.json())` | `var xhr = new XMLHttpRequest(); ...` |
-| **Async Logic** | `async function()` / `await` | Standard asynchronous callback functions |
+| **Async Logic** | `async function()` / `await` | Standard asynchronous callback chains |
 | **Objects** | `{ a, b }` (Short-hand) | `{ a: a, b: b }` (Explicit key-value) |
 | **Arrays / Rest** | `[...items, newItem]` | `items.concat([newItem])` or `items.push(newItem)` |
 | **DOM Slicing** | `Array.from(nodes)` | `Array.prototype.slice.call(nodes)` |
+| **DOM Events** | `new Event('input')` | `triggerInputEvent(el)` via `initEvent()` fallback |
+| **DOM Removal** | `node.remove()` | `node.parentNode.removeChild(node)` |
+| **Flex Spacing** | CSS `gap` property alone | Margin-based adjacent sibling fallbacks (`+`) |
 
 ---
 
@@ -112,4 +115,4 @@ When making contributions:
    node -e "const code = require('fs').readFileSync('index.html','utf8'); ['const ','let ','=>','async ','await '].forEach(k => console.log(k.trim(), code.split(k).length-1));"
    ```
 2. **Test Responsive Layouts**: Test in both Light and Dark modes.
-3. **Update Documentation**: Update [`COMPONENTS.md`](file:///Volumes/1TB%20Graphics%20SSD/Sansan_DO_NOT_TOUCH/Projects/legacychat/COMPONENTS.md) or [`API.md`](file:///Volumes/1TB%20Graphics%20SSD/Sansan_DO_NOT_TOUCH/Projects/legacychat/API.md) if adding new global state variables or functions.
+3. **Update Documentation**: Update [`COMPONENTS.md`](COMPONENTS.md) or [`API.md`](API.md) if adding new global state variables or functions.
