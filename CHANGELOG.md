@@ -5,6 +5,42 @@ All notable changes to the LegacyChat project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-04
+### Security
+- **Strict `script-src 'self'` Content Security Policy**: Removed `'unsafe-inline'` from `script-src` in both [`index.html`](index.html) and [`vercel.json`](vercel.json), enabling native CSP Level 1 inline-script XSS blocking on iOS 9.3.6 Safari and modern browsers.
+- **Private API Key Closure**: Encapsulated the active OpenRouter credential inside a private closure in [`js/storage.js`](js/storage.js) so `window.API_KEY` is never exposed on the global object and the Settings screen keeps active keys concealed unless explicitly replaced.
+- **Zero Inline HTML Styles or Handlers**: Removed the remaining inline `style="display:none;"` attributes from [`index.html`](index.html) in favor of [`css/styles.css`](css/styles.css).
+
+### Changed
+- **Zero-Build Modular ES5 Architecture**: Split the 5,200-line monolith into [`index.html`](index.html) (~297 lines), [`css/styles.css`](css/styles.css), and 6 `'use strict';` ES5 IIFE modules under [`js/`](js/) (`crypto.js`, `sanitizer.js`, `markdown.js`, `storage.js`, `api.js`, `app.js`) under `window.LegacyChat` with zero build tools or npm dependencies.
+- **Retro Pixel-Mac Brand Identity & Lightweight UI Icon**: Replaced `logo.png` (1024x1024 full wordmark artwork) and cropped a crisp 180x180 (51KB) `apple-touch-icon.png` emblem used across favicons, iOS Home Screen icons, navbar, setup/unlock cards, and empty chat state (saving ~1.45MB transfer and ~4MB bitmap RAM on 512MB iPad Mini hardware).
+- **Documentation Suite Overhaul**: Rebuilt [`README.md`](README.md) with the new brand hero artwork, iOS 9.3.6 engineering matrix, and security architecture, and synced [`COMPONENTS.md`](COMPONENTS.md), [`API.md`](API.md), [`ONBOARDING.md`](ONBOARDING.md), and [`CONTRIBUTING.md`](CONTRIBUTING.md) to match v2.0.0 modules.
+
+## [1.6.0] - 2026-12-04
+### Security
+- **Inert-DOM Allowlist HTML Sanitizer**: Replaced regex-based `sanitizeHTML()` with an inert `document.implementation.createHTMLDocument('')` DOM tree allowlist that drops unsafe tags (`<script>`, `<svg>`, `<iframe>`, `<style>`, `<math>`, `<base>`), all `on*` event attributes, inline `style` attributes, and non-allowlisted URLs.
+- **Session-Only Mode & Pure-ES5 Passcode Vault**: Added optional session-only API key storage (`sessionStorage`/memory), pure-ES5 **PBKDF2-HMAC-SHA256 + Encrypt-then-MAC** passcode encryption (`legacychat_encrypted_key`) compatible with iOS 9.3.6 across HTTPS, LAN HTTP, and `file://`, an `#unlock-screen` flow, and one-tap **Lock** and **Forget Saved Key** actions.
+- **Content Security Policy & Static Hosting Headers**: Added a Safari 9-compatible `<meta http-equiv="Content-Security-Policy">` tag, removed all inline `on*` HTML event handlers in favor of `bindUIEvents()` and delegated `#messages` listeners, and added [`vercel.json`](vercel.json) (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `COOP`, `CORP`, `frame-ancestors 'none'`).
+- **Strict Import Schema Validation & Stored XSS Fix**: Hardened `loadChat()` to escape multimodal text and validate `image_url` data URIs, and added `sanitizeImportedHistory()` to block injected `role: "system"` entries and remote image URLs in imported JSON backups.
+- **Origin-Only `HTTP-Referer` Privacy**: Added `getSafeReferer()` so local `file://` paths and URL query strings are never transmitted in OpenRouter request headers.
+
+### Added
+- **iOS 9.3.6 Select & Copy / Backup Sheet Modal**: Added `#sheet-overlay` supporting automatic iOS 9 clipboard selection fallback (since iOS 9 lacks `document.execCommand('copy')`), JSON history export/paste-import (working without the iOS 11 Files app), and **Current Chat Markdown** export.
+- **Markdown & Reasoning Upgrades**: Added safe clickable links (`rel="noopener noreferrer"`), blockquotes, horizontal rules, `h4`-`h6`, streaming unclosed code fences, and collapsible `<think>` / `delta.reasoning` **Thought Process** blocks.
+- **Custom Model Slugs & Catalog Cache**: Cached refreshed OpenRouter models locally (`legacychat_models_cache`) and added a **Custom Model Slug...** option.
+- **iPad Mini UX Controls**: Added adjustable chat text sizes (`Small` 14px / `Default` 16px / `Large` 18px), Context Window message limits (`All` / `Last 6` / `Last 12` / `Last 20`), Pin and Rename actions in the History Drawer, a navbar **Clear** button, and standalone PWA status-bar inset (`body.standalone-mode`).
+
+### Changed
+- **Adaptive Dirty-Flag A5 Streaming**: Added `streamDirty` tracking (zero repaints during idle stream pauses), adaptive throttle scaling (`60ms` / `120ms` / `200ms`), and smart auto-scroll lock (`userScrolledUp`).
+- **Low-RAM Camera Resizer**: Switched image downsampling to `URL.createObjectURL` with 15MB/MIME validation, immediate URL revocation, and `<canvas>` backing memory cleanup.
+- **Namespaced Storage Migration**: Added `migrateLegacyStorageKeys()` to migrate legacy unprefixed keys to `legacychat_*` seamlessly on startup.
+
+### Fixed
+- **Broken Code Block Copy & Multi-Block Targeting**: Restored code block **Copy** buttons (previously stripped by regex `sanitizeHTML()`) via `#messages` event delegation scoped to `.code-block-container`.
+- **Syntax Highlighter HTML & Apostrophe Corruption**: Replaced multi-pass post-escape regexes (which mangled `&#039;` and injected nested `<span>` tags inside `style="..."`) with a single-pass `highlightCode()` tokenizer using CSS classes.
+- **SSE Edge Cases**: Added trailing buffer flush on `readyState === 4`, mid-stream `data.error` surfacing, and single-callback guarding against duplicate `ontimeout`/`onerror` triggers.
+- **Async Title Race & Duplicate Functions**: Captured `targetChatId` in `generateTitleIfNeeded()` closure (respecting manual renames) and removed duplicate `toggleTheme()` declaration.
+
 ## [1.5.1] - 2026-09-23
 ### Added
 - **Application Brand Logo**: Integrated high-resolution `logo.png` and optimized 180x180 `apple-touch-icon.png` across WebApp touch icons, setup card, navigation bar, and empty chat state greeting with SVG fallback.

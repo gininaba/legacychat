@@ -8,9 +8,9 @@ Please review these guidelines before submitting issue reports or opening Pull R
 
 ## 1. Core Principles & Architecture Rules
 
-1. **Strict Single-File Constraint**: LegacyChat is, and must remain, a single self-contained [`index.html`](index.html) file. Do not introduce package managers (npm dependencies), bundlers (Webpack, Vite), preprocessors (Sass, LESS), or transpilers (Babel).
-2. **Strict ES5 Compatibility**: Target environment is Safari 9.3.6 on iPad Mini 1st Gen. Do not use ES6+ features (`const`, `let`, `=>`, `async`/`await`, `fetch`).
-3. **Low CPU Overhead**: Optimizations must respect legacy dual-core hardware (Apple A5 processor). Always buffer streaming DOM updates (e.g. 60ms throttle timers).
+1. **Zero-Build Static Constraint**: LegacyChat uses plain static HTML, CSS ([`css/styles.css`](css/styles.css)), and modular ES5 IIFEs ([`js/`](js/)) loaded via classic `<script src="...">` tags. Do not introduce package managers (npm dependencies), bundlers (Webpack, Vite), preprocessors (Sass, LESS), or transpilers (Babel).
+2. **Strict ES5 & Strict CSP Compatibility**: Target environment is Safari 9.3.6 on iPad Mini 1st Gen with `script-src 'self'` CSP enforced. Do not use ES6+ features (`const`, `let`, `=>`, `async`/`await`, `fetch`, `import`/`export`) or inline `<script>` / `on*=` / `style=` attributes in [`index.html`](index.html).
+3. **Low CPU Overhead**: Optimizations must respect legacy dual-core hardware (Apple A5 processor). Always buffer streaming DOM updates with dirty-flag throttling.
 
 ---
 
@@ -49,8 +49,8 @@ When proposing new capabilities:
 When submitting a Pull Request:
 
 - [ ] PR targets the `main` branch.
-- [ ] Code is verified strictly inside `index.html`.
-- [ ] Confirmed zero ES6 keywords (`const`, `let`, `=>`, `async`, `await`, `fetch`) in `<script>`.
+- [ ] All modules under `js/` pass `npx --yes acorn --ecma5 js/*.js` with zero ES6+ syntax.
+- [ ] Verified [`index.html`](index.html) has zero inline `<script>`, `<style>`, `on*=`, or `style=` attributes and passes strict `script-src 'self'` CSP.
 - [ ] Verified visual layout responsiveness across Light and Dark themes.
 - [ ] Updated corresponding documentation in [`COMPONENTS.md`](COMPONENTS.md) and [`CHANGELOG.md`](CHANGELOG.md).
 - [ ] Included descriptive commit messages (e.g., `feat: add markdown strikethrough support` or `fix: resolve canvas upload ratio bug`).

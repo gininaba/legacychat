@@ -1,6 +1,6 @@
 # API Integration & Streaming Guide
 
-This document describes how LegacyChat connects to public **OpenRouter** API endpoints, formats text and multimodal vision payloads, and processes streaming responses using ES5 `XMLHttpRequest` techniques compatible with early browser engines (specifically iOS 9 Safari).
+This document describes how [`js/api.js`](js/api.js) connects to public **OpenRouter** API endpoints, applies authorization headers via the private closure in [`js/storage.js`](js/storage.js), formats text and multimodal vision payloads, and processes streaming responses using ES5 `XMLHttpRequest` techniques compatible with early browser engines (specifically iOS 9 Safari).
 
 ---
 
@@ -29,11 +29,11 @@ The following headers are attached to completion write operations to satisfy sec
 ```http
 Content-Type: application/json
 Authorization: Bearer sk-or-v1-xxxxxxxxxxxxxxxxxxxxxxx
-HTTP-Referer: http://localhost:3000/ (or active deployed URL)
+HTTP-Referer: https://your-host.example/ (origin-only via getSafeReferer())
 X-Title: LegacyChat iPad
 ```
 
-*Note: `HTTP-Referer` and `X-Title` enable proper app branding and analytics breakdown on the OpenRouter dashboard.*
+*Note: `getSafeReferer()` strips paths, query parameters, and local `file://` filesystem paths (defaulting to `https://legacychat.app/` on `file:` origins) so private URL data is never leaked to upstream providers.*
 
 ---
 
@@ -76,34 +76,35 @@ When a camera photo is attached, the user message converts to a multimodal array
 
 ---
 
-## 4. ES5 Streaming & 60ms Render Throttling Architecture
+## 4. ES5 Streaming & Adaptive Render Throttling Architecture
 
-Modern web apps use `fetch()` and `ReadableStream`. Because iOS 9 Safari lacks both `fetch` and `ReadableStream`, LegacyChat implements streaming using `XMLHttpRequest` state change events (`readyState === 3` for LOADING and `readyState === 4` for DONE):
+Modern web apps use `fetch()` and `ReadableStream`. Because iOS 9 Safari lacks both `fetch` and `ReadableStream`, [`js/api.js`](js/api.js) implements streaming in `LegacyChat.api.streamCompletion()` using `XMLHttpRequest` state change events (`readyState === 3` for LOADING and `readyState === 4` for DONE):
 
 ```mermaid
 sequenceDiagram
-    participant UI as Browser UI
-    participant Buffer as Sliding Window Buffer
-    participant Render as 60ms Throttled Renderer
-    participant XHR as XMLHttpRequest (readyState 3)
+    participant UI as js/app.js UI
+    participant Store as js/storage.js (Private Auth Closure)
+    participant API as js/api.js (XHR readyState 3/4)
     participant OR as OpenRouter API
 
-    UI->>OR: POST /chat/completions (stream: true)
+    UI->>API: streamCompletion(options)
+    API->>Store: applyAuthHeader(xhr)
+    API->>OR: POST /chat/completions (stream: true)
     loop SSE Chunks Transmission
-        OR-->>XHR: Send raw SSE chunks ("data: {...}\n\n")
-        XHR->>Buffer: Calculate responseText.substring(seenLength)
-        Buffer->>Buffer: Extract JSON deltas & append to currentStreamText
-        loop Every 60ms Timer (~16fps)
-            Render->>UI: Execute formatMarkdown() & update bubble innerHTML
-            Render->>UI: scrollToBottom()
+        OR-->>API: Send SSE chunks ("data: {...}\n\n")
+        API->>API: Parse delta.reasoning & delta.content
+        API-->>UI: Emit chunk & mark streamDirty = true
+        loop Dirty-Flag Adaptive Timer (60ms-200ms)
+            UI->>UI: formatMarkdown() -> sanitizeHTML() -> update DOM
+            UI->>UI: scrollToBottom() unless userScrolledUp
         end
     end
-    OR-->>XHR: data: [DONE]
-    XHR->>Render: Finalize formatMarkdown() & clear timer
-    Render->>UI: Store finalized thread in localStorage
+    OR-->>API: data: [DONE] / readyState === 4
+    API->>API: Flush remaining buffer & surface mid-stream errors
+    API-->>UI: Finalize bubble & persist via debouncedSaveChats()
 ```
 
-### Buffer Extraction Algorithm
+### Buffer Extraction & Adaptive Throttling Algorithm
 1. `seenLength` stores character count processed so far.
 2. On `readyState 3` or `4`, newly arrived text is sliced:
    ```javascript
@@ -111,9 +112,13 @@ sequenceDiagram
    seenLength = xhr.responseText.length;
    buffer += newData;
    ```
-3. Segments split on double newlines (`\n\n`), leaving trailing partial lines in the buffer.
-4. Segments stripped of `data: ` prefix are parsed as JSON objects to update aggregate `sessionTokens` and append delta content strings to `currentStreamText`.
-5. **60ms Render Timer**: A 60ms `setInterval` periodically updates the active DOM bubble innerHTML with `sanitizeHTML(formatMarkdown(currentStreamText))`, delivering smooth visual generation without CPU thrashing on Apple A5 dual-core processors.
+3. Segments split on double newlines (`/\r?\n\r?\n/`), leaving trailing partial lines in the buffer. On `readyState === 4`, any remaining trailing `buffer` is flushed so final tokens are never dropped.
+4. Segments stripped of `data:` prefix are parsed as JSON objects to:
+   - Surface mid-stream provider error objects (`data.error.message`).
+   - Update aggregate `sessionTokens` from `data.usage.total_tokens`.
+   - Wrap `delta.reasoning` / `delta.reasoning_content` tokens into `<think>...</think>` blocks and append `delta.content` to `currentStreamText`.
+5. **Context Window Slicing**: When `options.contextLimit > 0`, `LegacyChat.api.streamCompletion()` slices the latest `N` messages from `conversationHistory` (always preserving the `system` prompt at index 0) to reduce token spend and payload serialization overhead on Apple A5 hardware.
+6. **Dirty-Flag Adaptive Renderer**: A `60ms` interval checks `streamDirty` before rendering (0% DOM work during idle stream pauses) and steps its minimum repaint interval from `60ms` (<2,500 chars) to `120ms` (2,500-6,000 chars) and `200ms` (>6,000 chars), respecting `userScrolledUp` smart scroll lock.
 
 ---
 

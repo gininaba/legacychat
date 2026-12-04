@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+._*
+
+# Local tooling & editors
+.impeccable/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & deployment
+.env
+.env.*
+.vercel/
+
+# Dependencies & logs
+node_modules/
+*.log

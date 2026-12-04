@@ -36,7 +36,7 @@ Because LegacyChat is a standalone client with zero build steps or npm compilers
 
 ## 2. Mandatory ES5 Syntax & API Matrix
 
-Developing for 2016-era WebKit engines requires strict adherence to legacy standards. Never use ES6+ features in `index.html`:
+Developing for 2016-era WebKit engines requires strict adherence to legacy standards. Never use ES6+ features (including ES6 `import`/`export` modules) in [`js/`](js/):
 
 | Category | Forbidden (ES6+) | Mandatory (ES5 Standard) |
 |---|---|---|
@@ -80,7 +80,19 @@ Developing for 2016-era WebKit engines requires strict adherence to legacy stand
 
 ---
 
-## 4. USB Remote Debugging on iOS 9 Safari
+## 4. Testing on macOS & USB Remote Debugging on iOS 9 Safari
+
+### A. Simulating iPad Mini 1st Gen (iOS 9.3.6) on macOS
+When you do not have a physical iPad Mini on hand:
+1. **Viewport & Pixel Ratio**: Open `http://localhost:3000` in Safari **Responsive Design Mode** (`Cmd + Ctrl + R` -> **iPad**) or Chrome DevTools (`Cmd + Shift + M` -> `768 x 1024`, DPR `1`).
+2. **Trigger iOS 9.3.6 Fallbacks**: Override the User-Agent (Safari: **Develop -> User Agent -> Other...**; Chrome: **More tools -> Network conditions**) to:
+   ```text
+   Mozilla/5.0 (iPad; CPU OS 9_3_6 like Mac OS X) AppleWebKit/601.1.46 (KHTML, like Gecko) Version/9.0 Mobile/13G37 Safari/601.1
+   ```
+   This exercises the iOS 9 **Select & Copy** modal and hides native `<a download>`.
+3. **Simulate Apple A5 CPU & Standalone Mode**: In Chrome DevTools **Performance**, enable **6x CPU slowdown** while streaming long responses; in Console, run `document.body.className += ' standalone-mode'` to inspect the iOS Home Screen status-bar inset.
+
+### B. USB Remote Debugging on Physical iOS 9 Safari
 
 To inspect DOM states or debug JavaScript execution on a physical iPad Mini:
 
@@ -110,9 +122,13 @@ To inspect DOM states or debug JavaScript execution on a physical iPad Mini:
 
 When making contributions:
 
-1. **Verify Syntax**: Run an ES5 keyword scan to confirm no `const`, `let`, or `=>` syntax exists in `<script>`:
+1. **Verify Strict ES5 AST & Zero Inline Code**: Parse all modules under `js/` with `acorn --ecma5` (catches all ES6+ grammar, including shorthand properties, default params, and template literals):
    ```bash
-   node -e "const code = require('fs').readFileSync('index.html','utf8'); ['const ','let ','=>','async ','await '].forEach(k => console.log(k.trim(), code.split(k).length-1));"
+   npx --yes acorn --ecma5 js/crypto.js js/sanitizer.js js/markdown.js js/storage.js js/api.js js/app.js >/dev/null && echo "ES5 OK"
    ```
-2. **Test Responsive Layouts**: Test in both Light and Dark modes.
-3. **Update Documentation**: Update [`COMPONENTS.md`](COMPONENTS.md) or [`API.md`](API.md) if adding new global state variables or functions.
+2. **Respect Strict `script-src 'self'` CSP & iOS 9.3.6 Limits**:
+   - Never add inline `<script>` blocks, inline `on*=` attributes, or inline `style=` attributes to [`index.html`](index.html); register listeners inside [`js/app.js`](js/app.js) (`bindUIEvents()` or `#messages` event delegation).
+   - Never rely exclusively on `document.execCommand('copy')` (added in iOS 10) or `<a download>` (added in iOS 13); route copy and export actions through `safeCopyText()` and `#sheet-overlay`.
+   - Use `URL.createObjectURL` with immediate `revokeObjectURL` and `<canvas>` zeroing (`canvas.width = 0`) for media handling on 512MB RAM hardware.
+3. **Test Responsive Layouts**: Test in both Light and Dark modes across `Small`, `Default`, and `Large` text sizes.
+4. **Update Documentation**: Update [`COMPONENTS.md`](COMPONENTS.md) or [`API.md`](API.md) if adding new global state variables or functions.
